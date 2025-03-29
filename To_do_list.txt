@@ -1,0 +1,7 @@
+To_do_List_in_Application:
+- Scalability of Recommendation System on the specific damage
+- Recommendation system database (DONE)
+- Uploading the Image on the Application (DONE)
+- Adjust the model with the combine in Uploading an Image on the Application (DONE)
+- CNN and PyTorch using Mobilenetv2 (DONE)
+- Change the Variable name for the scope of the damage classification
