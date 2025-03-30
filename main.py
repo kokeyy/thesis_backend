@@ -53,8 +53,8 @@ def store_label_picture():
         causes = request.json.get('Possible Cause')
         file = request.files['Image']
 
-        if not damage_category and not Recommendation and not causes:
-            return jsonify({'message':'Information is incomplete'})
+        if not damage_category:
+            return jsonify({'message':'No damage category was added'})
         image_upload = os.path.join(app.config['UPLOAD_FOLDER'],damage_category)
         #This section if the category is not in the datasets and the file is not existed it adds new information
         if not Recommendation.query.filter_by(damage_category = damage_category).first() and not os.path.exists(image_upload):
