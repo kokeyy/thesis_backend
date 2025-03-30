@@ -37,6 +37,6 @@ def get_prediction(img):
     _, predicted_class = output.max(1)
 
     # Map the predicted class to the class name
-    class_names = ['FALLEN_TREES', 'POTHOLES', 'SIGNS_DAMAGE']  # Make sure these class names match your training data
+    class_names = ['Fallen Trees', 'Potholes', 'Sign Damage']  # Make sure these class names match your training data
     predicted_class_name = class_names[predicted_class.item()]
     return predicted_class_name

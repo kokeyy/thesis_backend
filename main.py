@@ -35,8 +35,12 @@ def add_recommendations(damage):
     return jsonify({'message':'has been addded'})
 
 @app.route('/users_label/<string:label>',methods = ['POST'])
-def store_label_picture():
+def store_label_picture(label):
     pass
+
+#Upload image
+#Add recommendation
+#Add Possible Cause of the damage in the environmental
 
 
 @app.route('/create_account', methods = ['POST'])
@@ -46,8 +50,6 @@ def create_account():
 @app.route('/delete_account', methods = ['DELETE'])
 def delete_account():
     pass
-
-
 
 if __name__ == "__main__":
     with app.app_context():

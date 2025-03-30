@@ -4,9 +4,9 @@ from flask import jsonify
 import json
 
 damage_recommendation = [
-        {"name":'POTHOLES','Recommendation':['Cold Patch Asphalt','Improved Drainage Systems','Recycled Asphalt Solutions'],'Possible_Cause':['Vehicle Damage','Mobility Issues','Increased Risk of Accidents']},
-        {'name':'FALLEN_TREES','Recommendation':['Immediate Removal & Clearing','Reinforcement of Weak Trees','Use of Recycled Tree Material'],'Possible_Cause':['Safety Hazards','Damage to Property','Environmental Disruptions','Increased Flooding Risk']},
-        {'name':'SIGNS_DAMAGE','Recommendation':['Regular Inspection & Maintenance','Secure Mounting & Reinforcement','Quick Replacement of Damaged Signs'],'Possible_Cause':['Confusion & Navigation Issues','Traffic & Pedestrian Safety Risks','Reduced Campus Organization']}
+        {"name":'Potholes','Recommendation':['Cold Patch Asphalt','Improved Drainage Systems','Recycled Asphalt Solutions'],'Possible_Cause':['Vehicle Damage','Mobility Issues','Increased Risk of Accidents']},
+        {'name':'Fallen Trees','Recommendation':['Immediate Removal & Clearing','Reinforcement of Weak Trees','Use of Recycled Tree Material'],'Possible_Cause':['Safety Hazards','Damage to Property','Environmental Disruptions','Increased Flooding Risk']},
+        {'name':'Sign Damage','Recommendation':['Regular Inspection & Maintenance','Secure Mounting & Reinforcement','Quick Replacement of Damaged Signs'],'Possible_Cause':['Confusion & Navigation Issues','Traffic & Pedestrian Safety Risks','Reduced Campus Organization']}
     ]
 
 
