@@ -5,6 +5,8 @@ from werkzeug.utils import secure_filename
 from models import Contact, Recommendation
 import json
 
+
+#Uploading image and files
 @app.route('/get_predictions',methods = ['GET'])
 def get_predictions():
     if (request.files['image']):
@@ -20,6 +22,8 @@ def get_predictions():
     else:
         return 'No file upload',400
 
+
+#This is for define datasets or scope of the datasets
 @app.route('/add_recommendation/<string:damage>',methods = ['PUT'])
 def add_recommendations(damage):
     data = request.json
@@ -34,9 +38,22 @@ def add_recommendations(damage):
     db.session.commit()
     return jsonify({'message':'has been addded'})
 
-@app.route('/users_label/<string:label>',methods = ['POST'])
-def store_label_picture(label):
-    pass
+
+#This is for new label that adds both possible cause and recommmendation
+@app.route('/users_label',methods = ['POST'])
+def store_label_picture():
+    if(request.files['image']):
+        name_damage = request.json.get('name')
+        Recommendation_new = request.json.get('Recommendation')
+        causes = request.json.get('Possible Cause')
+
+        if not name_damage and not Recommendation and not causes:
+            return jsonify({'message':'Information is incomplete'})
+        
+        if Recommendation.query.filter_by(damage_category = name_damage).first() == None or not Recommendation.query.filter_by(damage_category = name_damage).first():
+            pass
+    else:
+        return jsonify({'message':'No picture has been included'})
 
 #Upload image
 #Add recommendation
