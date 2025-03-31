@@ -40,49 +40,47 @@ def add_recommendations(damage):
     information.Recommendation = json.dumps(information_current_recommendation)
 
     db.session.commit()
-    return jsonify({'message':'has been addded'})
+    return jsonify({'message':'has been addded'}),200
 
 #------------------------------------------
-#This is for new label that adds both possible cause and recommmendation
-#NOT TESTED YET SO MANY CHANGES NEEDED
-@app.route('/users_label',methods = ['POST'])
-def store_label_picture():
-    name = request.form.get('name')
-    new_recommendation = request.form.get('Recommendation')
-    causes = request.form.get('Possible Cause')
+#Upload image
+#Add recommendation
+#Add Possible Cause of the damage in the environmental
+#------------------------------------------
+@app.route('/user_label_v2',methods = ['POST'])
+def new_data():
     image = request.files['image']
-    if(image):
-        file = request.files['image']
-        if not name:
-            return jsonify({'message':'No damage category was added'})
+    name = request.form.get('name')
+    New_Recommendation = request.form.get('Recommendation')
+    causes = request.form.get('Possible Cause')
+    if image and name and New_Recommendation and causes:
+        information = Recommendation.query.filter_by(damage_category = name).first()
         image_upload = os.path.join(app.config['UPLOAD_FOLDER'],name)
-        #This section if the category is not in the datasets and the file is not existed it adds new information
-        if not Recommendation.query.filter_by(damage_category = name).first() and not os.path.exists(image_upload):
+
+        #This is for the path that has not been exist in the datasets and database
+        #This is working!
+        if  not information and not os.path.exists(image_upload):
             os.makedirs(image_upload)
-            file_path = os.path.join(image_upload,file.filename)
-            file.save(file_path)
+            file_path = os.path.join(image_upload,image.filename)
+            image.save(file_path)
                 
-            Upload_information = Recommendation(damage_category = name, Recommendation = new_recommendation, Possible_Cause = causes)
+            Upload_information = Recommendation(damage_category = name, Recommendation = New_Recommendation, Possible_Cause = causes)
             db.session.add(Upload_information)
             db.session.commit()
-            return jsonify({'message':'The new image and information has been uploaded'})
+            return jsonify({'Message':'New Information has been added to the datasets'})
         
-        else: #if the folder existed because of file name is not correct
-            file_path = os.path.join(image_upload,file.filename)
-            file.save(file_path)
-            information = Recommendation.query.filter_by(damage_category = name).first()
+        #This is for the existing folder and the user want to correct or something like that
+        #This is not yet Working still need adjustment
+        elif information and os.path.exists(image_upload):
+            file_path = os.path.join(image_upload,image.filename)
+            image.save(file_path)
             information_current_recommendation = json.loads(information.Recommendation)
-            information_current_recommendation.append(new_recommendation)
+            information_current_recommendation.append(New_Recommendation)
             information.Recommendation = json.dumps(information_current_recommendation)
             db.session.commit()
             return jsonify({'message':'Image and information has been added'})
     else:
-        return jsonify({'message':'No picture has been included'})
-
-#Upload image
-#Add recommendation
-#Add Possible Cause of the damage in the environmental
-
+        return jsonify({'Message':'Information is not Complete'})
 #------------------------------------------
 @app.route('/create_account', methods = ['POST'])
 def create_account():
@@ -96,3 +94,5 @@ if __name__ == "__main__":
     with app.app_context():
         db.create_all()
     app.run(debug=True)
+
+
