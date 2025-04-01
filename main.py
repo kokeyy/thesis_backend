@@ -33,7 +33,7 @@ def add_recommendations(damage):
     data = request.json
     information = Recommendation.query.filter_by(damage_category = damage).first()
     if not information or not data.get('recommendation'):
-        return jsonify({'message':'There is no data was found'})
+        return jsonify({'message':'There is no data was found'}),400
 
     information_current_recommendation = json.loads(information.Recommendation)
     information_current_recommendation.append(data.get('recommendation'))
@@ -47,6 +47,7 @@ def add_recommendations(damage):
 #Add recommendation
 #Add Possible Cause of the damage in the environmental
 #------------------------------------------
+#This is for datasets or image that has wrong prediction and stores new data for image
 @app.route('/user_label_v2',methods = ['POST'])
 def new_data():
     image = request.files['image']
@@ -64,23 +65,29 @@ def new_data():
             file_path = os.path.join(image_upload,image.filename)
             image.save(file_path)
                 
-            Upload_information = Recommendation(damage_category = name, Recommendation = New_Recommendation, Possible_Cause = causes)
+            Upload_information = Recommendation(damage_category = name, Recommendation = json.dumps([New_Recommendation]), Possible_Cause = causes)
             db.session.add(Upload_information)
             db.session.commit()
-            return jsonify({'Message':'New Information has been added to the datasets'})
+            return jsonify({'Message':'New Information has been added to the datasets'}),200
         
         #This is for the existing folder and the user want to correct or something like that
-        #This is not yet Working still need adjustment
+        #This Working will adjust if needed to the client server
         elif information and os.path.exists(image_upload):
-            file_path = os.path.join(image_upload,image.filename)
+            file_path = os.path.join(image_upload,image.filename) #It uploads the image in here
             image.save(file_path)
-            information_current_recommendation = json.loads(information.Recommendation)
-            information_current_recommendation.append(New_Recommendation)
-            information.Recommendation = json.dumps(information_current_recommendation)
-            db.session.commit()
-            return jsonify({'message':'Image and information has been added'})
+            if isinstance(json.loads(information.Recommendation),list):
+                information_current_recommendation = json.loads(information.Recommendation)
+                information_current_recommendation.append(New_Recommendation)
+                information.Recommendation = json.dumps(information_current_recommendation)
+                db.session.commit()
+                return jsonify({'message':'Image and Information has been added'}),200
     else:
-        return jsonify({'Message':'Information is not Complete'})
+        return jsonify({'Message':'Information is not Complete'}),400
+#------------------------------------------
+#Getting all the folder name for the new_data() if the data is incorrect 
+@app.route('/get_folder_name',methods = ['GET'])
+def get_folder_name():
+    pass
 #------------------------------------------
 @app.route('/create_account', methods = ['POST'])
 def create_account():
@@ -90,6 +97,16 @@ def create_account():
 def delete_account():
     pass
 #------------------------------------------
+
+#This is for testing application API
+@app.route('/testing',methods = ['GET'])
+def testing():
+    information = Recommendation.query.get(10)
+    db.session.delete(information)
+    db.session.commit()
+    return 'DONE'
+
+
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
