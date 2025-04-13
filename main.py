@@ -84,6 +84,19 @@ def new_version_data():
             db.session.commit()
             return jsonify({'message':'New data has been added to the predefined damage.'})
         else:
+            cloudinary.uploader.upload(
+                image,
+                folder = folder_path,
+                public_id = image.filename,
+                resource_type = "image"
+            )
+
+            information = Recommendation(damage_category = name, 
+                                         Recommendation = json.dumps([New_recommendation]),
+                                         Possible_Cause = json.dumps([causes])
+                                        )
+            db.session.add(information)
+            db.session.commit()
             return jsonify({'message':'New damage information has been added.'})
     else:
         return jsonify({'message':'No Data was found / Missing Data'}),400
