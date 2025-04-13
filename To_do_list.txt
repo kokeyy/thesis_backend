@@ -8,6 +8,6 @@ To_do_List_in_Application:
 
 
 OVERALL FEATURES:
-- Adding_Recommendation in the pre-defined damage
-- Users Label for new information or Wrong label on the pre-defined damage that can add new information
-- Predictions on the specific image for image classification in the model 
+- Adding_Recommendation in the pre-defined damage (DONE)
+- Users Label for new information or Wrong label on the pre-defined damage that can add new information (DONE)
+- Predictions on the specific image for image classification in the model (DONE)
