@@ -14,6 +14,24 @@ class Contact(db.Model):
             "email":self.email,
         }
     
+class post_final(db.Model):
+    id = db.Column(db.Integer, primary_key = True)
+    user_id = db.Column(db.Integer, unique = False, nullable = False)
+    image_path = db.Column(db.String(80), unique = True, nullable = False)
+    types_damage = db.Column(db.String(80), unique = False, nullable = False)
+    recommendation_repair = db.Column(db.String(80), unique = False, nullable = False)
+    possible_cause = db.Column(db.String(80), unique = False, nullable = False)
+
+    def to_json(self):
+        return{
+            "id":self.id,
+            "user_id":self.user_id,
+            "image_path":self.image_path,
+            "types_damage":self.types_damage,
+            "recommendation_repair":self.recommendation_repair,
+            "possible_cause": self.possible_cause
+        }
+
 class Recommendation(db.Model):
     id = db.Column(db.Integer, primary_key = True)
     damage_category = db.Column(db.String(80),unique = False, nullable = False)
@@ -27,11 +45,3 @@ class Recommendation(db.Model):
             "Recommendation":self.Recommendation,
             "Possible_Cause":self.Possible_Cause
         }
-
-
-
-"""
-To do:
-- Add pre-defined solutions on that specific damage
-- 
-"""

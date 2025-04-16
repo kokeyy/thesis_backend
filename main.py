@@ -2,22 +2,28 @@ from flask import request,jsonify
 from Damage_classifier import get_prediction
 from config import app, db
 from werkzeug.utils import secure_filename
-from models import Contact, Recommendation
+from models import Contact, Recommendation, post_final
 import json
 import os
 import cloudinary
 import cloudinary.uploader
 import cloudinary.api
 from cloudinary.utils import cloudinary_url
+import random
 
 #Rework for cloud service (Cloudinary)
 # Configuration       
 cloudinary.config( 
     cloud_name = "dp2eydevh", 
     api_key = "943527338934237", 
-    api_secret = "lljW57c-yf-x8sYN-3leM_Hz140", # Click 'View API Keys' above to copy your API secret
+    api_secret = "lljW57c-yf-x8sYN-3leM_Hz140",
     secure=True
 )
+#------------------------------------------
+@app.route('/', methods = ['GET'])
+def get_post():
+    posted = post_final.query.all()
+    return jsonify([p.to_json() for p in posted])
 #------------------------------------------
 @app.route('/get_predictions',methods = ['GET'])
 def get_predictions():
@@ -49,10 +55,9 @@ def add_recommendations(damage):
 
     db.session.commit()
     return jsonify({'message':'has been addded'}),200
-
-
 #------------------------------------------
 #New Version of uploading image
+#Still need some testing
 @app.route('/new_data',methods = {'POST'})
 def new_version_data():
     folders = cloudinary.api.subfolders("New_Data_for_training")
@@ -73,16 +78,14 @@ def new_version_data():
             information = Recommendation.query.filter_by(damage_category = name).first()
             information_Recommendation = json.loads(information.Recommendation)
             information_causes = json.loads(information.Possible_Causes)
-
             #------------------------Append---------------------------------
             information_Recommendation.append(New_recommendation)
             information_causes.append(causes)
             #------------------------Add new data---------------------------------
-
             information.Recommendation = json.dumps(information_Recommendation)
             information.Possible_Causes = json.dumps(information_causes)
             db.session.commit()
-            return jsonify({'message':'New data has been added to the predefined damage.'})
+            return jsonify({'message':'New data has been added to the predefined damage.'}),200
         else:
             cloudinary.uploader.upload(
                 image,
@@ -90,14 +93,13 @@ def new_version_data():
                 public_id = image.filename,
                 resource_type = "image"
             )
-
             information = Recommendation(damage_category = name, 
                                          Recommendation = json.dumps([New_recommendation]),
                                          Possible_Cause = json.dumps([causes])
                                         )
             db.session.add(information)
             db.session.commit()
-            return jsonify({'message':'New damage information has been added.'})
+            return jsonify({'message':'New damage information has been added.'}),200
     else:
         return jsonify({'message':'No Data was found / Missing Data'}),400
 #------------------------------------------
@@ -135,60 +137,42 @@ def delete_account(user_id):
     db.session.commit()
 
     return jsonify({"message":"User deleted!"}),200
+
+#------------------------------------------
+#This still neeed some testing
+@app.route('/store_the_post/<int:user_id>',methods = ['POST'])
+def store_data(user_id):
+    img = request.files['image']
+    types_damage = request.form.get('damage')
+    #-------------------get the recommendation from the prediction-----
+    recommended = request.form.get('Recommendation_repair')
+    possible_cause = request.form.get('Possible_Cause')
+    #-------------------storing the post ---------------------------
+    image_path = "User_upload"
+    cloudinary.uploader.upload(
+        img,
+        folder = image_path,
+        public_id = img.filename,
+        resource_type = 'image'
+    )
+    new_information = post_final(user_id = user_id, 
+                           image_path = f'https://res.cloudinary.com/dp2eydevh/{image_path}/{img.filename}',
+                           types_damage = types_damage,
+                           recommendation_repair = json.dumps(recommended),
+                           possible_cause = json.dumps(possible_cause))
+    db.session.add(new_information)
+    db.session.commit()
+    return jsonify({'message':'Post data has been store in the database and cloud'})
 #------------------------------------------
 #This is for testing application API
-@app.route('/testing',methods = ['GET'])
-def testing():
-    results = cloudinary.api.root_folders()
-    return jsonify({'output':results})
-
+@app.route('/testing/<int:user_id>',methods = ['GET'])
+def testing(user_id):
+    results = Recommendation.query.get(user_id)
+    db.session.delete(results)
+    db.session.commit()
+    return jsonify({'message':'Data has been deleted'})
+#------------------------------------------
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
     app.run(debug=True)
-
-#Dump code 
-#------------------------------------------
-#Upload image
-#Add recommendation
-#Add Possible Cause of the damage in the environmental
-# #Uploading image and files
-# folder = 'Datasets/New_datasets'
-# app.config["UPLOAD_FOLDER"] = folder
-#------------------------------------------
-#This is for datasets or image that has wrong prediction and stores new data for image
-# @app.route('/user_label_v2',methods = ['POST'])
-# def new_data():
-#     image = request.files['image']
-#     name = request.form.get('name')
-#     New_Recommendation = request.form.get('Recommendation')
-#     causes = request.form.get('Possible Cause')
-#     if image and name and New_Recommendation and causes:
-#         information = Recommendation.query.filter_by(damage_category = name).first()
-#         image_upload = os.path.join(app.config['UPLOAD_FOLDER'],name)
-
-#         #This is for the path that has not been exist in the datasets and database
-#         #This is working!
-#         if  not information and not os.path.exists(image_upload):
-#             os.makedirs(image_upload)
-#             file_path = os.path.join(image_upload,image.filename)
-#             image.save(file_path)
-                
-#             Upload_information = Recommendation(damage_category = name, Recommendation = json.dumps([New_Recommendation]), Possible_Cause = causes)
-#             db.session.add(Upload_information)
-#             db.session.commit()
-#             return jsonify({'Message':'New Information has been added to the datasets'}),200
-        
-#         #This is for the existing folder and the user want to correct or something like that
-#         #This Working will adjust if needed to the client server
-#         elif information and os.path.exists(image_upload):
-#             file_path = os.path.join(image_upload,image.filename) #It uploads the image in here
-#             image.save(file_path)
-#             if isinstance(json.loads(information.Recommendation),list):
-#                 information_current_recommendation = json.loads(information.Recommendation)
-#                 information_current_recommendation.append(New_Recommendation)
-#                 information.Recommendation = json.dumps(information_current_recommendation)
-#                 db.session.commit()
-#                 return jsonify({'message':'Image and Information has been added'}),200
-#     else:
-#         return jsonify({'Message':'Information is not Complete'}),400

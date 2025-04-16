@@ -1,0 +1,47 @@
+
+#------------------------------------------
+#Dump code 
+#------------------------------------------
+#Upload image
+#Add recommendation
+#Add Possible Cause of the damage in the environmental
+# #Uploading image and files
+# folder = 'Datasets/New_datasets'
+# app.config["UPLOAD_FOLDER"] = folder
+#------------------------------------------
+#This is for datasets or image that has wrong prediction and stores new data for image
+# @app.route('/user_label_v2',methods = ['POST'])
+# def new_data():
+#     image = request.files['image']
+#     name = request.form.get('name')
+#     New_Recommendation = request.form.get('Recommendation')
+#     causes = request.form.get('Possible Cause')
+#     if image and name and New_Recommendation and causes:
+#         information = Recommendation.query.filter_by(damage_category = name).first()
+#         image_upload = os.path.join(app.config['UPLOAD_FOLDER'],name)
+
+#         #This is for the path that has not been exist in the datasets and database
+#         #This is working!
+#         if  not information and not os.path.exists(image_upload):
+#             os.makedirs(image_upload)
+#             file_path = os.path.join(image_upload,image.filename)
+#             image.save(file_path)
+                
+#             Upload_information = Recommendation(damage_category = name, Recommendation = json.dumps([New_Recommendation]), Possible_Cause = causes)
+#             db.session.add(Upload_information)
+#             db.session.commit()
+#             return jsonify({'Message':'New Information has been added to the datasets'}),200
+        
+#         #This is for the existing folder and the user want to correct or something like that
+#         #This Working will adjust if needed to the client server
+#         elif information and os.path.exists(image_upload):
+#             file_path = os.path.join(image_upload,image.filename) #It uploads the image in here
+#             image.save(file_path)
+#             if isinstance(json.loads(information.Recommendation),list):
+#                 information_current_recommendation = json.loads(information.Recommendation)
+#                 information_current_recommendation.append(New_Recommendation)
+#                 information.Recommendation = json.dumps(information_current_recommendation)
+#                 db.session.commit()
+#                 return jsonify({'message':'Image and Information has been added'}),200
+#     else:
+#         return jsonify({'Message':'Information is not Complete'}),400
