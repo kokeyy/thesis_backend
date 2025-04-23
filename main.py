@@ -2,7 +2,7 @@ from flask import request,jsonify
 from Damage_classifier import get_prediction
 from config import app, db
 from werkzeug.utils import secure_filename
-from models import Contact, Recommendation, post_final
+from models import Contact, Recommendation, post_final_v2
 import json
 import os
 import cloudinary
@@ -20,9 +20,11 @@ cloudinary.config(
     secure=True
 )
 #------------------------------------------
+#Still needs some adjustment for sending data
+#This is for the home screen
 @app.route('/', methods = ['GET'])
 def get_post():
-    posted = post_final.query.all()
+    posted = post_final_v2.query.all()
     return jsonify([p.to_json() for p in posted])
 #------------------------------------------
 @app.route('/get_predictions',methods = ['GET'])
@@ -39,7 +41,6 @@ def get_predictions():
             }),200
     else:
         return 'No file upload',400
-
 #------------------------------------------
 #This is for define datasets or scope of the datasets
 @app.route('/add_recommendation/<string:damage>',methods = ['PUT'])
@@ -57,7 +58,7 @@ def add_recommendations(damage):
     return jsonify({'message':'has been addded'}),200
 #------------------------------------------
 #New Version of uploading image
-#Still need some testing
+#This is working need improvement if needed
 @app.route('/new_data',methods = {'POST'})
 def new_version_data():
     folders = cloudinary.api.subfolders("New_Data_for_training")
@@ -66,10 +67,10 @@ def new_version_data():
     New_recommendation = request.form.get('Recommendation')
     name = request.form.get('name')
     causes = request.form.get('Possible Cause')
+    folder_path =f'New_Data_for_training/{name}'
     if New_recommendation and name and image and causes:
         if name in all_folders:
             #if the name is in the list only add it in the cloud in that specific name
-            folder_path =f'New_Data_for_training/{name}'
             cloudinary.uploader.upload(image,
                                        folder = folder_path,
                                        public_id = image.filename,
@@ -102,6 +103,37 @@ def new_version_data():
             return jsonify({'message':'New damage information has been added.'}),200
     else:
         return jsonify({'message':'No Data was found / Missing Data'}),400
+#------------------------------------------
+#This still neeed some testing
+@app.route('/store_the_post/<int:user_id>',methods = ['POST'])
+def store_data(user_id):
+    img = request.files['image']
+    types_damage = request.form.get('damage')
+    #-------------------for the geotagging----------------------------
+    longitude = request.form.get('longitude')
+    latitude = request.form.get('latitude')
+    #-------------------get the recommendation from the prediction-----
+    recommended = request.form.get('Recommendation_repair')
+    possible_cause = request.form.get('Possible_Cause')
+
+    #-------------------storing the post ---------------------------
+    image_path = "User_upload"
+    cloudinary.uploader.upload(
+        img,
+        folder = image_path,
+        public_id = img.filename,
+        resource_type = 'image'
+    )
+    new_information = post_final_v2(user_id = user_id, 
+                           image_path = f'https://res.cloudinary.com/dp2eydevh/{image_path}/{img.filename}',
+                           types_damage = types_damage,
+                           recommendation_repair = json.dumps(recommended),
+                           possible_cause = json.dumps(possible_cause),
+                           longitude = longitude,
+                           latitude = latitude)
+    db.session.add(new_information)
+    db.session.commit()
+    return jsonify({'message':'Post data has been store in the database and cloud'})
 #------------------------------------------
 #Getting all the folder name for the new_data() if the data is incorrect 
 @app.route('/get_folder_name',methods = ['GET'])
@@ -137,35 +169,10 @@ def delete_account(user_id):
     db.session.commit()
 
     return jsonify({"message":"User deleted!"}),200
-
-#------------------------------------------
-#This still neeed some testing
-@app.route('/store_the_post/<int:user_id>',methods = ['POST'])
-def store_data(user_id):
-    img = request.files['image']
-    types_damage = request.form.get('damage')
-    #-------------------get the recommendation from the prediction-----
-    recommended = request.form.get('Recommendation_repair')
-    possible_cause = request.form.get('Possible_Cause')
-    #-------------------storing the post ---------------------------
-    image_path = "User_upload"
-    cloudinary.uploader.upload(
-        img,
-        folder = image_path,
-        public_id = img.filename,
-        resource_type = 'image'
-    )
-    new_information = post_final(user_id = user_id, 
-                           image_path = f'https://res.cloudinary.com/dp2eydevh/{image_path}/{img.filename}',
-                           types_damage = types_damage,
-                           recommendation_repair = json.dumps(recommended),
-                           possible_cause = json.dumps(possible_cause))
-    db.session.add(new_information)
-    db.session.commit()
-    return jsonify({'message':'Post data has been store in the database and cloud'})
 #------------------------------------------
 #This is for testing application API
-@app.route('/testing/<int:user_id>',methods = ['GET'])
+#For Deletion of the data in the database
+@app.route('/testing/<int:user_id>',methods = ['DELETE'])
 def testing(user_id):
     results = Recommendation.query.get(user_id)
     db.session.delete(results)

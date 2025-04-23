@@ -14,13 +14,16 @@ class Contact(db.Model):
             "email":self.email,
         }
     
-class post_final(db.Model):
+class post_final_v2(db.Model):
     id = db.Column(db.Integer, primary_key = True)
-    user_id = db.Column(db.Integer, unique = False, nullable = False)
+    user_id = db.Column(db.Integer,unique = False, nullable = False)
     image_path = db.Column(db.String(80), unique = True, nullable = False)
     types_damage = db.Column(db.String(80), unique = False, nullable = False)
     recommendation_repair = db.Column(db.String(80), unique = False, nullable = False)
     possible_cause = db.Column(db.String(80), unique = False, nullable = False)
+    latitude = db.Column(db.Float,nullable = False)
+    longitude = db.Column(db.Float,nullable = False)
+
 
     def to_json(self):
         return{
