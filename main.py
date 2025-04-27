@@ -32,7 +32,6 @@ def get_predictions():
     if (request.files['image']):
         file = request.files['image']
         result = get_prediction(file)
-
         information = Recommendation.query.filter_by(damage_category = result).first()
         return jsonify({
             'result':result,
@@ -140,7 +139,7 @@ def store_data(user_id):
 def get_folder_name():
     folder = cloudinary.api.subfolders('New_Data_for_training') #This returns as a dictionary for python
     list_folder = [folder['folders'][x]['name'] for x in range(len(folder['folders']))]
-    return jsonify({'message':list_folder})
+    return jsonify({'data':list_folder})
 #------------------------------------------
 @app.route('/create_account', methods = ['POST'])
 def create_account():
@@ -172,14 +171,11 @@ def delete_account(user_id):
 #------------------------------------------
 #This is for testing application API
 #For Deletion of the data in the database
-@app.route('/testing/<int:user_id>',methods = ['DELETE'])
-def testing(user_id):
-    results = Recommendation.query.get(user_id)
-    db.session.delete(results)
-    db.session.commit()
-    return jsonify({'message':'Data has been deleted'})
+@app.route('/testing',methods = ['POST'])
+def testing():
+    return jsonify({'message':'Sample'})
 #------------------------------------------
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
-    app.run(debug=True)
+    app.run(host='0.0.0.0',debug=True, port=5000)

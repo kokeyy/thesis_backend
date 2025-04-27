@@ -1,0 +1,3 @@
+cloudinary
+cloudinary.uploader 
+cloudinary.api
