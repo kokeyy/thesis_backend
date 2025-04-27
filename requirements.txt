@@ -2,3 +2,5 @@ cloudinary
 Flask
 torch
 torchvision
+Flask-SQLAlchemy
+Flask-Cors
