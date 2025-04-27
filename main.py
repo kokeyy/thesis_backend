@@ -1,15 +1,12 @@
 from flask import request,jsonify
 from Damage_classifier import get_prediction
 from config import app, db
-from werkzeug.utils import secure_filename
 from models import Contact, Recommendation, post_final_v2
 import json
-import os
 import cloudinary
 import cloudinary.uploader
 import cloudinary.api
 from cloudinary.utils import cloudinary_url
-import random
 
 #Rework for cloud service (Cloudinary)
 # Configuration       
