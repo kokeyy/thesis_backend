@@ -1,3 +1,2 @@
 cloudinary
-cloudinary.uploader 
-cloudinary.api
+Flask
