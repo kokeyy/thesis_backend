@@ -8,7 +8,6 @@ import os
 import cloudinary.uploader
 import cloudinary.api
 from cloudinary.utils import cloudinary_url
-from pyngrok import ngrok
 
 #Rework for cloud service (Cloudinary)
 # Configuration       
