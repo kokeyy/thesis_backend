@@ -8,6 +8,7 @@ import os
 import cloudinary.uploader
 import cloudinary.api
 from cloudinary.utils import cloudinary_url
+from pyngrok import ngrok
 
 #Rework for cloud service (Cloudinary)
 # Configuration       
@@ -25,7 +26,7 @@ def get_post():
     posted = post_final_v2.query.all()
     return jsonify([p.to_json() for p in posted])
 #------------------------------------------
-@app.route('/get_predictions',methods = ['GET'])
+@app.route('/get_predictions',methods = ['POST'])
 def get_predictions():
     if (request.files['image']):
         file = request.files['image']
@@ -133,7 +134,7 @@ def store_data(user_id):
     return jsonify({'message':'Post data has been store in the database and cloud'})
 #------------------------------------------
 #Getting all the folder name for the new_data() if the data is incorrect 
-@app.route('/get_folder_name',methods = ['GET'])
+@app.route('/api/get_folder_name',methods = ['GET'])
 def get_folder_name():
     folder = cloudinary.api.subfolders('New_Data_for_training') #This returns as a dictionary for python
     list_folder = [folder['folders'][x]['name'] for x in range(len(folder['folders']))]
@@ -169,7 +170,7 @@ def delete_account(user_id):
 #------------------------------------------
 #This is for testing application API
 #For Deletion of the data in the database
-@app.route('/testing',methods = ['POST'])
+@app.route('/testing',methods = ['GET'])
 def testing():
     return jsonify({'message':'Sample'})
 #------------------------------------------
