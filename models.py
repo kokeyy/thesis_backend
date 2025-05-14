@@ -24,11 +24,30 @@ class post_final_v2(db.Model):
     latitude = db.Column(db.Float,nullable = False)
     longitude = db.Column(db.Float,nullable = False)
 
-
     def to_json(self):
         return{
             "id":self.id,
             "user_id":self.user_id,
+            "image_path":self.image_path,
+            "types_damage":self.types_damage,
+            "recommendation_repair":self.recommendation_repair,
+            "possible_cause": self.possible_cause
+    }
+
+
+class prototype_post(db.Model):
+    id = db.Column(db.Integer, primary_key = True)
+    image_path = db.Column(db.String(80), unique = True, nullable = False)
+    types_damage = db.Column(db.String(80), unique = False, nullable = False)
+    recommendation_repair = db.Column(db.String(80), unique = False, nullable = False)
+    possible_cause = db.Column(db.String(80), unique = False, nullable = False)
+    latitude = db.Column(db.Float,nullable = False)
+    longitude = db.Column(db.Float,nullable = False)
+
+
+    def to_json(self):
+        return{
+            "id":self.id,
             "image_path":self.image_path,
             "types_damage":self.types_damage,
             "recommendation_repair":self.recommendation_repair,
