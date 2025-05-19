@@ -119,7 +119,7 @@ def new_version_data():
                 resource_type = 'image'
             )
             new_information = prototype_post(
-                           image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/{image.filename}',
+                           image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{image.filename}',
                            types_damage = name,
                            recommendation_repair = json.dumps([New_recommendation]),
                            possible_cause = json.dumps([causes]),
@@ -158,7 +158,7 @@ def store_data():
         resource_type = 'image'
     )
     new_information = prototype_post(
-                           image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/{img.filename}',
+                           image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{img.filename}',
                            types_damage = damage,
                            recommendation_repair = json.dumps(recommended),
                            possible_cause = json.dumps(possible_cause),
