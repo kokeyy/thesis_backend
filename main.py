@@ -1,13 +1,14 @@
 from flask import request,jsonify
-from Damage_classifier import get_prediction
 from config import app, db
-from models import Contact, Recommendation, post_final_v2,prototype_post
+from models import Contact, Recommend_causes, post
+from SVM_Model import prediction
 import json
 import cloudinary
 import os
 import cloudinary.uploader
 import cloudinary.api
 from cloudinary.utils import cloudinary_url
+from flask_jwt_extended import jwt_required, create_access_token, get_jwt_identity
 #Rework for cloud service (Cloudinary)
 # Configuration       
 cloudinary.config( 
@@ -18,35 +19,37 @@ cloudinary.config(
 )
 #------------------------------------------
 #Still needs some adjustment for sending data
-#This is for the home screen
+# This is for the home screen
 @app.route('/api', methods = ['GET'])
 def get_post():
-    posted = prototype_post.query.all()
+    posted = post.query.all()
     return jsonify([p.to_json() for p in posted])
 #------------------------------------------
 @app.route('/api/get_predictions',methods = ['POST'])
 def get_predictions():
     if (request.files['image']):
         file = request.files['image']
-        result = get_prediction(file)
+        result,score = prediction(file)
         return jsonify({
             'result':result,
+            'score': score
             }),200  
     else:
         return 'No file upload',400
+#Modifiying the Model once the Datasets is final
 #------------------------------------------
 #This is for define datasets or scope of the datasets
 @app.route('/api/add_recommendation/<string:damage>',methods = ['PUT'])
 def add_recommendations(damage):
     data = request.json
-    information = Recommendation.query.filter_by(damage_category = damage).first()
+    information = Recommend_causes.query.filter_by(damage_category = damage).first()
     if not information or not data.get('recommendation'):
         return jsonify({'message':'There is no data was found'}),400
 
     information_current_recommendation = json.loads(information.Recommendation)
     information_current_recommendation.append(data.get('recommendation'))
     information.Recommendation = json.dumps(information_current_recommendation)
-
+ 
     db.session.commit()
     return jsonify({'message':'has been addded'}),200
 #------------------------------------------
@@ -71,7 +74,7 @@ def new_version_data():
                                        folder = folder_path,
                                        public_id = image.filename,
                                        resource_type = "image")
-            information = Recommendation.query.filter_by(damage_category = name).first()
+            information = Recommend_causes.query.filter_by(damage_category = name).first()
             information_Recommendation = json.loads(information.Recommendation)
             information_causes = json.loads(information.Possible_Causes)
             #------------------------Append--------------------------------------
@@ -91,7 +94,7 @@ def new_version_data():
                 resource_type = 'image'
             )
             #get a recommendation from the database
-            new_information = prototype_post(
+            new_information = post(
                            image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/{image.filename}',
                            types_damage = name,
                            recommendation_repair = json.dumps(information_Recommendation),
@@ -118,7 +121,7 @@ def new_version_data():
                 public_id = image.filename,
                 resource_type = 'image'
             )
-            new_information = prototype_post(
+            new_information = post(
                            image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{image.filename}',
                            types_damage = name,
                            recommendation_repair = json.dumps([New_recommendation]),
@@ -126,7 +129,7 @@ def new_version_data():
                            longitude = float(longitude),
                            latitude = float(latitude)
             )
-            information = Recommendation(damage_category = name, 
+            information = Recommend_causes(damage_category = name, 
                                          Recommendation = json.dumps([New_recommendation]),
                                          Possible_Cause = json.dumps([causes])
                                         )
@@ -137,16 +140,17 @@ def new_version_data():
     else:
         return jsonify({'message':'No Data was found / Missing Data'}),400
 #------------------------------------------
-#For prototype testing
 @app.route('/api/store_the_post',methods = ['POST'])
 def store_data():
+    #--------------------Information Damage---------------------------
     img = request.files['image']
     damage = request.form.get('result')
+    damage_score = request.form.get('severity_score')
     # -------------------for the geotagging----------------------------
     longitude = request.form.get('longitude')
     latitude = request.form.get('latitude')
     #-------------------get the recommendation from the prediction in the database-----
-    information = Recommendation.query.filter_by(damage_category = damage).first()
+    information = Recommend_causes.query.filter_by(damage_category = damage).first()
     recommended = json.loads(information.Recommendation)
     possible_cause = json.loads(information.Possible_Cause)
     # -------------------storing the post ---------------------------
@@ -157,13 +161,15 @@ def store_data():
         public_id = img.filename,
         resource_type = 'image'
     )
-    new_information = prototype_post(
+    new_information = post(
                            image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{img.filename}',
-                           types_damage = damage,
+                           Severity_Damage = damage,
                            recommendation_repair = json.dumps(recommended),
                            possible_cause = json.dumps(possible_cause),
                            longitude = float(longitude),
-                           latitude = float(latitude)
+                           latitude = float(latitude),
+                           Severity_Score = damage_score,
+                           status = 'Not Started'
     )
     db.session.add(new_information)
     db.session.commit()
@@ -176,39 +182,69 @@ def get_folder_name():
     list_folder = [folder['folders'][x]['name'] for x in range(len(folder['folders']))]
     return jsonify({'data':list_folder})
 #------------------------------------------
-@app.route('/create_account', methods = ['POST'])
-def create_account():
-    first_name = request.json.get("firstName")
-    last_name = request.json.get("lastName")
-    email = request.json.get("email")
-    if not first_name or not last_name or not email:
-        return (jsonify({"message":"You must include a first name, last name and email"}),
-                400,)
-    new_contact = Contact(first_name=first_name,last_name=last_name,email =email)
-    try:
-        db.session.add(new_contact)
-        db.session.commit()
-    except Exception as e:
-        return jsonify({"message":str(e)}), 400
+# @app.route('/create_account', methods = ['POST'])
+# def create_account():
+#     first_name = request.json.get("firstName")
+#     last_name = request.json.get("lastName")
+#     email = request.json.get("email")
+#     if not first_name or not last_name or not email:
+#         return (jsonify({"message":"You must include a first name, last name and email"}),
+#                 400,)
+#     new_contact = Contact(first_name=first_name,last_name=last_name,email =email)
+#     try:
+#         db.session.add(new_contact)
+#         db.session.commit()
+#     except Exception as e:
+#         return jsonify({"message":str(e)}), 400
     
-    return jsonify({"message":"User created!"}), 201
+#     return jsonify({"message":"User created!"}), 201
 #------------------------------------------
-@app.route('/delete_account/<int:user_id>', methods = ['DELETE'])
-def delete_account(user_id):
-    contact = Contact.query.get(user_id)
-    #it access the data based on the userid that was inputted
-    if not contact:
-        return jsonify({"message":"User not found"}),404
-    db.session.delete(contact)
-    db.session.commit()
+# @app.route('/delete_account/<int:user_id>', methods = ['DELETE'])
+# def delete_account(user_id):
+#     contact = Contact.query.get(user_id)
+#     #it access the data based on the userid that was inputted
+#     if not contact:
+#         return jsonify({"message":"User not found"}),404
+#     db.session.delete(contact)
+#     db.session.commit()
 
-    return jsonify({"message":"User deleted!"}),200
+#     return jsonify({"message":"User deleted!"}),200
+#------------------------------------------
+#This section is checking if the account is in the database
+@app.route('/api/loginCheck',methods = ['POST'])
+def check_account():
+    email_user = request.json.get('email')
+    password = request.json.get('password')
+    check_email = Contact.query.filter_by(email=email_user).first()
+    if not check_email:
+        return jsonify({'message':"Invalid Email and Password"})
+    elif check_email.email != None:
+        if check_email.password == password:
+            #Creates a token to make sure that you are login in the right user
+            #Need to laod the role of the email
+            token = create_access_token(check_email.id)
+            return jsonify({
+                'token':token,
+                'role':check_email.role,
+                'success':True
+                }), 200
+        else:
+            return jsonify({'Message': 'Password is incorrect'})
 #------------------------------------------
 #This is for testing application API
 #For Deletion of the data in the database
-@app.route('/testing',methods = ['DELETE'])
+@app.route('/testing',methods = ['POST'])
 def testing():
-    return jsonify({'message':'Sample'})
+    sample = Contact(
+        first_name = "Francis",
+        last_name = "Matel",
+        email = "sample@gmail.com",
+        password = "sample",
+        role = "Student"
+    )
+    db.session.add(sample)
+    db.session.commit()
+    return jsonify({'same':'same'})
 #------------------------------------------
 if __name__ == "__main__":
     with app.app_context():

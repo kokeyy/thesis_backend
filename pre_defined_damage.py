@@ -1,4 +1,4 @@
-from models import Recommendation
+from models import Recommend_causes
 from config import db,app
 from flask import jsonify
 import json
@@ -12,7 +12,7 @@ damage_recommendation = [
 
 with app.app_context():
     for x in damage_recommendation:
-        input_data = Recommendation(damage_category = x['name'],Recommendation = json.dumps(x['Recommendation']),Possible_Cause=json.dumps(x['Possible_Cause']))
+        input_data = Recommend_causes(damage_category = x['name'],Recommendation = json.dumps(x['Recommendation']),Possible_Cause=json.dumps(x['Possible_Cause']))
         db.session.add(input_data)
     db.session.commit()
     print("Defined_Datasets_has_been_added")
