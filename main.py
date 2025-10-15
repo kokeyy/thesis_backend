@@ -142,6 +142,8 @@ def new_version_data():
 #------------------------------------------
 @app.route('/api/store_the_post',methods = ['POST'])
 def store_data():
+    #--------------------User_iD---------------------------
+    user_id = request.form.get('user_id')
     #--------------------Information Damage---------------------------
     img = request.files['image']
     damage = request.form.get('result')
@@ -163,6 +165,7 @@ def store_data():
     )
     new_information = post(
                            image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{img.filename}',
+                           user_id = int(user_id),
                            Severity_Damage = damage,
                            recommendation_repair = json.dumps(recommended),
                            possible_cause = json.dumps(possible_cause),
@@ -230,6 +233,17 @@ def check_account():
                 }), 200
         else:
             return jsonify({'Message': 'Password is incorrect'})
+
+#This is used for decoding since decoding in the frontend took so long     
+@app.route('/api/decoding_token',methods = ['POST'])
+@jwt_required()
+def decoding_token():
+    token = request.json.get('token')
+    if 'Authorization' in request.headers:
+        token = request.headers['Authorization'].split(" ")[1]  # "Bearer <token>"
+    if not token:
+        return jsonify({"message":"Token is missing!"}),401
+
 #------------------------------------------
 #This is for testing application API
 #For Deletion of the data in the database

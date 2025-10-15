@@ -3,6 +3,8 @@ import joblib
 import cv2
 import numpy as np
 from skimage.feature import hog
+# import torch
+# import torch.nn.functional as F
 import base64
 
 #Loading the Model of SVM:
@@ -50,3 +52,11 @@ def prediction(image):
     predicted_class_name = label_maps[predicted_label_index]
 
     return predicted_class_name, confidence_score
+
+# def severity_score():
+#     severity_mapping = {
+#         'Minor': 1,
+#         'Moderate': 2,
+#         'Severe': 3
+#     }
+#     return severity_mapping
