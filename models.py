@@ -23,8 +23,8 @@ class post(db.Model):
     user_id = db.Column(db.Integer,unique = False, nullable = False)
     image_path = db.Column(db.String(80), unique = True, nullable = False)
     status = db.Column(db.String(80), unique = False, nullable = False)
-    Severity_Damage = db.Column(db.String(80), unique = False, nullable = False)
-    Severity_Score = db.Column(db.Integer, unique = False, nullable = False)
+    Type = db.Column(db.String(80), unique = False, nullable = False)
+    Severity = db.Column(db.String(80), unique = False, nullable = False)
     recommendation_repair = db.Column(db.String(80), unique = False, nullable = False)
     possible_cause = db.Column(db.String(80), unique = False, nullable = False)
     latitude = db.Column(db.Float,nullable = False)
@@ -35,8 +35,8 @@ class post(db.Model):
             "id":self.id,
             "user_id":self.user_id,
             "status":self.status,
-            "Severity_Damage":self.Severity_Damage,
-            "Severity_Score":self.Severity_Score,
+            "Severity_Damage":self.Type,
+            "Severity":self.Severity,
             "image_path":self.image_path,
             "recommendation_repair":self.recommendation_repair,
             "possible_cause": self.possible_cause,

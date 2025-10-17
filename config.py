@@ -6,7 +6,7 @@ from flask_jwt_extended import JWTManager
 app = Flask(__name__)
 CORS(app, resources={r'/*': {'origins': '*'}})
 
-app.config["SQLALCHEMY_DATABASE_URI"] = 'sqlite:///animofinal_db.db'
+app.config["SQLALCHEMY_DATABASE_URI"] = 'sqlite:///animofinal_dbv3.db'
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["JWT_SECRET_KEY"] = 'ellison_and_friends'
 

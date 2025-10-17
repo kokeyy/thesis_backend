@@ -28,12 +28,24 @@ def get_post():
 #------------------------------------------
 @app.route('/api/get_predictions',methods = ['POST'])
 def get_predictions():
+    severity = ['Minor','Moderate','Severe']
     if (request.files['image']):
         file = request.files['image']
         result,score = prediction(file)
+        temp_damage = result.split()
+        temp_damage_final = ""
+        temp_severity = ""
+
+        for temp in temp_damage:
+            if temp in severity:
+                temp_severity = temp
+                temp_damage.remove(temp)
+                break
+        temp_damage_final = " ".join(temp_damage)
         return jsonify({
-            'result':result,
-            'score': score
+            'result':temp_damage_final,
+            'score': score,
+            'severity':temp_severity,
             }),200  
     else:
         return 'No file upload',400
@@ -58,20 +70,15 @@ def add_recommendations(damage):
 #This is working need improvement if needed
 @app.route('/api/new_data',methods = {'POST'})
 def new_version_data():
-    class_names = ['Ceiling Stains Minor', 'Ceiling Stains Moderate', 'Ceiling Stains Severe', 'Crack Minor', 'Crack Moderate', 'Crack Severe', 'Exposed Wires Minor', 'Exposed Wires Moderate', 'Exposed Wires Severe', 'Fallen Tree Minor', 'Fallen Tree Moderate', 'Fallen Tree Severe', 'Gutter Damage Minor', 'Gutter Damage Moderate', 'Gutter Damage Severe', 'Minor Potholes', 'Minor Roof Damage', 'Minor Sign Damage', 'Moderate Potholes', 'Moderate Roof Damage', 'Moderate Sign Damage', 'Potholes Severe', 'Roof Damage Severe', 'Severe Sign Damage']
-
     folders = cloudinary.api.subfolders("New_Data_for_training")
-
     #This is for checking the database in the cloundinary
     all_folders = [folders['folders'][x]['name'] for x in range(len(folders['folders']))]
     image = request.files['image']
-
     #new information
     New_recommendation = request.form.get('Recommendation')
     name = request.form.get('damage')
     severity = request.form.get('severity')
     causes = request.form.get('possiblecause')
-
     #This is for the newdata
     folder_path =f'New_Data_for_training/{name}'
 
@@ -90,17 +97,11 @@ def new_version_data():
     
     if New_recommendation and name and image and causes:
         if name in all_folders:
-            #Combining or finding the parts inside the class names
-            match_final_damage = next(
-                    (cls for cls in class_names
-                        if name in cls.lower() and severity in cls.lower()),
-                        None
-                )
             #if the name is in the list only add it in the cloud in that specific name
             cloudinary.uploader.upload(image,
-                                       folder = folder_path,
-                                       public_id = image.filename,
-                                       resource_type = "image")
+                                    folder = folder_path,
+                                    public_id = image.filename,
+                                    resource_type = "image")
             information = Recommend_causes.query.filter_by(damage_category = name).first()
             information_Recommendation = json.loads(information.Recommendation)
             information_causes = json.loads(information.Possible_Cause)
@@ -114,32 +115,31 @@ def new_version_data():
             #-----------------------Add to the post database ---------------------
             #Adding it to the user_upload
             image_path = "User_upload"
+            print("Sample1")
+            image.seek(0)
             cloudinary.uploader.upload(
                 image,
                 folder = image_path,
                 public_id = image.filename,
                 resource_type = 'image'
             )
+            print("Sample1")
             #get a recommendation from the database
             new_information = post(
-                           image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/{image.filename}.jpg',
-                           Severity_Damage = match_final_damage,
-                           recommendation_repair = json.dumps(information_Recommendation),
-                           possible_cause = json.dumps(information_causes),
-                           longitude = float(longitude),
-                           latitude = float(latitude),
-                           status = 'Not Started',
-                           Severity_Score = 'None',
-                           user_id = user_id_final_new
+                        image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{image.filename}.jpg',
+                        Type = name,
+                        recommendation_repair = json.dumps(information_Recommendation),
+                        possible_cause = json.dumps(information_causes),
+                        longitude = float(longitude),
+                        latitude = float(latitude),
+                        status = 'Not Started',
+                        Severity = severity,
+                        user_id = user_id_final_new
             )
             db.session.add(new_information)
             db.session.commit()
             return jsonify({'message':'New data has been added to the predefined damage.'}),200
-        else:
-            #Combine the New data with their severity
-            temp_damage = [severity,name]
-            new_damage_severity = " ".join(temp_damage)
-            #This is new label of information of a damage
+        elif name not in all_folders:
             cloudinary.uploader.upload(
                 image,
                 folder = folder_path,
@@ -148,26 +148,29 @@ def new_version_data():
             )
             #Adding it to the user_upload
             image_path = "User_upload"
+            print("Sample")
+            image.seek(0)
             cloudinary.uploader.upload(
                 image,
                 folder = image_path,
                 public_id = image.filename,
                 resource_type = 'image'
             )
+            print("Sample")
             new_information = post(
-                           image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{image.filename}.jpg',
-                           Severity_damage = new_damage_severity,
-                           recommendation_repair = json.dumps([New_recommendation]),
-                           possible_cause = json.dumps([causes]),
-                           longitude = float(longitude),
-                           latitude = float(latitude),
-                           user_id = user_id_final_new,
-                           status = "Not Started",
-                           Severity_Score = None,
+                        image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{image.filename}.jpg',
+                        Severity_Damage = name,
+                        recommendation_repair = json.dumps([New_recommendation]),
+                        possible_cause = json.dumps([causes]),
+                        longitude = float(longitude),
+                        latitude = float(latitude),
+                        user_id = user_id_final_new,
+                        status = "Not Started",
+                        Severity_Score = severity,
             )
             information = Recommend_causes(damage_category = name, 
-                                         Recommendation = json.dumps([New_recommendation]),
-                                         Possible_Cause = json.dumps([causes])
+                                        Recommendation = json.dumps([New_recommendation]),
+                                        Possible_Cause = json.dumps([causes])
                                         )
             db.session.add(new_information)
             db.session.add(information)
@@ -175,6 +178,7 @@ def new_version_data():
             return jsonify({'message':'New damage information has been added.'}),200
     else:
         return jsonify({'message':'No Data was found / Missing Data'}),400
+
 #------------------------------------------
 @app.route('/api/store_the_post',methods = ['POST'])
 def store_data():
@@ -192,7 +196,7 @@ def store_data():
         #--------------------Information Damage---------------------------
         img = request.files['image']
         damage = request.form.get('result')
-        damage_score = request.form.get('severity_score')
+        damage_score = request.form.get('severity')
         # -------------------for the geotagging----------------------------
         longitude = request.form.get('longitude')
         latitude = request.form.get('latitude')
@@ -219,12 +223,12 @@ def store_data():
         new_information = post(
                             image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{img.filename}.jpg',
                             user_id = int(user_id_final),
-                            Severity_Damage = damage,
+                            Type = damage,
                             recommendation_repair = json.dumps(recommended),
                             possible_cause = json.dumps(possible_cause),
                             longitude = float(longitude),
                             latitude = float(latitude),
-                            Severity_Score = damage_score,
+                            Severity= damage_score,
                             status = 'Not Started'
         )
         db.session.add(new_information)
@@ -297,20 +301,20 @@ def check_account():
         else:
             return jsonify({'Message': 'Password is incorrect'})
 #------------------------------------------
-#This is for testing application API
-#For Deletion of the data in the database
-# @app.route('/testing',methods = ['POST'])
-# def testing():
-#     sample = Contact(
-#         first_name = "Francis",
-#         last_name = "Matel",
-#         email = "sample@gmail.com",
-#         password = "sample",
-#         role = "Student"
-#     )
-#     db.session.add(sample)
-#     db.session.commit()
-#     return jsonify({'same':'same'})
+# This is for testing application API
+# For Deletion of the data in the database
+@app.route('/testing',methods = ['POST'])
+def testing():
+    sample = Contact(
+        first_name = "Francis",
+        last_name = "Matel",
+        email = "sample@gmail.com",
+        password = "sample",
+        role = "Student"
+    )
+    db.session.add(sample)
+    db.session.commit()
+    return jsonify({'same':'same'})
 #------------------------------------------
 if __name__ == "__main__":
     with app.app_context():
