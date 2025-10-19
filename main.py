@@ -36,6 +36,7 @@ def get_predictions():
         temp_damage_final = ""
         temp_severity = ""
 
+
         for temp in temp_damage:
             if temp in severity:
                 temp_severity = temp
