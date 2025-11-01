@@ -133,7 +133,7 @@ def new_version_data():
                         possible_cause = json.dumps(information_causes),
                         longitude = float(longitude),
                         latitude = float(latitude),
-                        status = 'Not Started',
+                        status = 'In Progress',
                         Severity = severity,
                         user_id = user_id_final_new
             )
@@ -166,7 +166,7 @@ def new_version_data():
                         longitude = float(longitude),
                         latitude = float(latitude),
                         user_id = user_id_final_new,
-                        status = "Not Started",
+                        status = "In Progress",
                         Severity_Score = severity,
             )
             information = Recommend_causes(damage_category = name, 
@@ -230,7 +230,7 @@ def store_data():
                             longitude = float(longitude),
                             latitude = float(latitude),
                             Severity= damage_score,
-                            status = 'Not Started'
+                            status = 'In Progress'
         )
         db.session.add(new_information)
         db.session.commit()
@@ -316,6 +316,18 @@ def testing():
     db.session.add(sample)
     db.session.commit()
     return jsonify({'same':'same'})
+#------------------------------------------
+#This is for the status change
+@app.route('/api/statuschange', methods = ['POST'])
+def statusChange():
+    status = request.json.get('status')
+    id_post = request.json.get('id')
+
+    post_status_change = post.query.filter_by(id = id_post).first()
+    post_status_change.status = status
+    db.session.commit()
+
+    return jsonify({'Message':'The Status has been Changed!'})
 #------------------------------------------
 if __name__ == "__main__":
     with app.app_context():
