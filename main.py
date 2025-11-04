@@ -265,9 +265,11 @@ def store_data():
         )
         db.session.add(new_information)
         db.session.commit()
-        return jsonify({'message':'Post data has been store in the database and cloud'})
+        return jsonify({'message':'Post data has been store in the database and cloud'}),200
     except Exception as e:
-        return jsonify({'message': str(e)})
+        import traceback
+        db.session.rollback()
+        return jsonify({'message': str(e), 'trace': traceback.format_exc()}),500
     
 #------------------------------------------
 #Getting all the folder name for the new_data() if the data is incorrect 
