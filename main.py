@@ -4,7 +4,6 @@ from models import Contact, Recommend_causes, post
 from SVM_Model import prediction
 import json
 import cloudinary
-import os
 import cloudinary.uploader
 import cloudinary.api
 from cloudinary.utils import cloudinary_url
