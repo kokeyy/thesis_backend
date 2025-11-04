@@ -180,14 +180,14 @@ def new_version_data():
 
                     new_information = post(
                         image_path=f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{image.filename}.jpg',
-                        Severity_Damage=name,
+                        Type= name,
                         recommendation_repair=json.dumps([New_recommendation]),
                         possible_cause=json.dumps([causes]),
                         longitude=float(longitude),
                         latitude=float(latitude),
                         user_id=user_id_final_new,
                         status="In Progress",
-                        Severity_Score=severity,
+                        Severity=severity,
                     )
 
                     information = Recommend_causes(
