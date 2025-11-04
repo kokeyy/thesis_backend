@@ -267,7 +267,7 @@ def store_data():
         db.session.commit()
         return jsonify({'message':'Post data has been store in the database and cloud'})
     except Exception as e:
-        return jsonify({'message':e})
+        return jsonify({'message': str(e)})
     
 #------------------------------------------
 #Getting all the folder name for the new_data() if the data is incorrect 
