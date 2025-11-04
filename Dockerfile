@@ -16,7 +16,7 @@ RUN pip install --upgrade pip
 RUN pip install -r requirements.txt
 
 # Expose port if needed (example: 8000)
-EXPOSE 8000
+EXPOSE 5000
 
 # Run the app
 CMD ["python", "main.py"]
