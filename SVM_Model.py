@@ -3,9 +3,6 @@ import joblib
 import cv2
 import numpy as np
 from skimage.feature import hog
-# import torch
-# import torch.nn.functional as F
-import base64
 
 #Loading the Model of SVM:
 loaded_svm = joblib.load('Image_Classification_Model/svm_model.joblib')
