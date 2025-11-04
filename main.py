@@ -69,116 +69,148 @@ def add_recommendations(damage):
 #------------------------------------------
 #New Version of uploading image
 #This is working need improvement if needed
-@app.route('/api/new_data',methods = {'POST'})
+@app.route('/api/new_data', methods=['POST'])
 def new_version_data():
-    folders = cloudinary.api.subfolders("New_Data_for_training")
-    #This is for checking the database in the cloundinary
-    all_folders = [folders['folders'][x]['name'] for x in range(len(folders['folders']))]
-    image = request.files['image']
-    #new information
-    New_recommendation = request.form.get('Recommendation')
-    name = request.form.get('damage')
-    severity = request.form.get('severity')
-    causes = request.form.get('possiblecause')
-    #This is for the newdata
-    folder_path =f'New_Data_for_training/{name}'
+    try:
+        folders = cloudinary.api.subfolders("New_Data_for_training")
+        print('sample1')
 
-    #Longitude and latitude
-    latitude = request.form.get('latitude')
-    longitude = request.form.get('longitude')
+        all_folders = [folders['folders'][x]['name'] for x in range(len(folders['folders']))]
+        image = request.files['image']
+        print('sample1')
 
-    #Taking the user id
-    user_id = request.form.get('token')
-    decoding_user_id = ""
-    user_id_final_new = None
+        New_recommendation = request.form.get('Recommendation')
+        name = request.form.get('damage')
+        severity = request.form.get('severity')
+        causes = request.form.get('possiblecause')
+        print('sample1')
 
-    if user_id:
-        decoding_user_id = jwt.decode(user_id,app.config["JWT_SECRET_KEY"],algorithms=['HS256'])
-        user_id_final_new = int(decoding_user_id.get("sub"))
-    
-    if New_recommendation and name and image and causes:
-        if name in all_folders:
-            #if the name is in the list only add it in the cloud in that specific name
-            cloudinary.uploader.upload(image,
-                                    folder = folder_path,
-                                    public_id = image.filename,
-                                    resource_type = "image")
-            information = Recommend_causes.query.filter_by(damage_category = name).first()
-            information_Recommendation = json.loads(information.Recommendation)
-            information_causes = json.loads(information.Possible_Cause)
-            #------------------------Append--------------------------------------
-            information_Recommendation.append(New_recommendation)
-            information_causes.append(causes)
-            #------------------------Add new data---------------------------------
-            information.Recommendation = json.dumps(information_Recommendation)
-            information.Possible_Causes = json.dumps(information_causes)
-            #Adding for the post after adding the new data it will be stored to the post database
-            #-----------------------Add to the post database ---------------------
-            #Adding it to the user_upload
-            image_path = "User_upload"
-            print("Sample1")
-            image.seek(0)
-            cloudinary.uploader.upload(
-                image,
-                folder = image_path,
-                public_id = image.filename,
-                resource_type = 'image'
-            )
-            print("Sample1")
-            #get a recommendation from the database
-            new_information = post(
-                        image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{image.filename}.jpg',
-                        Type = name,
-                        recommendation_repair = json.dumps(information_Recommendation),
-                        possible_cause = json.dumps(information_causes),
-                        longitude = float(longitude),
-                        latitude = float(latitude),
-                        status = 'In Progress',
-                        Severity = severity,
-                        user_id = user_id_final_new
-            )
-            db.session.add(new_information)
-            db.session.commit()
-            return jsonify({'message':'New data has been added to the predefined damage.'}),200
-        elif name not in all_folders:
-            cloudinary.uploader.upload(
-                image,
-                folder = folder_path,
-                public_id = image.filename,
-                resource_type = "image"
-            )
-            #Adding it to the user_upload
-            image_path = "User_upload"
-            print("Sample")
-            image.seek(0)
-            cloudinary.uploader.upload(
-                image,
-                folder = image_path,
-                public_id = image.filename,
-                resource_type = 'image'
-            )
-            print("Sample")
-            new_information = post(
-                        image_path = f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{image.filename}.jpg',
-                        Severity_Damage = name,
-                        recommendation_repair = json.dumps([New_recommendation]),
-                        possible_cause = json.dumps([causes]),
-                        longitude = float(longitude),
-                        latitude = float(latitude),
-                        user_id = user_id_final_new,
-                        status = "In Progress",
-                        Severity_Score = severity,
-            )
-            information = Recommend_causes(damage_category = name, 
-                                        Recommendation = json.dumps([New_recommendation]),
-                                        Possible_Cause = json.dumps([causes])
-                                        )
-            db.session.add(new_information)
-            db.session.add(information)
-            db.session.commit()
-            return jsonify({'message':'New damage information has been added.'}),200
-    else:
-        return jsonify({'message':'No Data was found / Missing Data'}),400
+        folder_path = f'New_Data_for_training/{name}'
+
+        latitude = request.form.get('latitude')
+        longitude = request.form.get('longitude')
+
+        user_id = request.form.get('token')
+        decoding_user_id = ""
+        user_id_final_new = 1
+
+        if user_id:
+            try:
+                decoding_user_id = jwt.decode(user_id, app.config["JWT_SECRET_KEY"], algorithms=['HS256'])
+                user_id_final_new = int(decoding_user_id.get("sub"))
+            except Exception as e:
+                print("JWT decode error:", e)
+
+        print('sample1')
+        print(image)
+
+        if New_recommendation and name and image and causes:
+            if name in all_folders:
+                try:
+                    print('sample1')
+                    cloudinary.uploader.upload(
+                        image,
+                        folder=folder_path,
+                        public_id=image.filename,
+                        resource_type="image"
+                    )
+                    print('sample1')
+
+                    information = Recommend_causes.query.filter_by(damage_category=name).first()
+                    information_Recommendation = json.loads(information.Recommendation)
+                    information_causes = json.loads(information.Possible_Cause)
+                    print('Sample1')
+
+                    information_Recommendation.append(New_recommendation)
+                    information_causes.append(causes)
+                    print('Sample1')
+
+                    information.Recommendation = json.dumps(information_Recommendation)
+                    information.Possible_Cause = json.dumps(information_causes)
+
+                    image_path = "User_upload"
+                    print("Sample1")
+                    image.seek(0)
+
+                    cloudinary.uploader.upload(
+                        image,
+                        folder=image_path,
+                        public_id=image.filename,
+                        resource_type='image'
+                    )
+                    print("Sample1")
+
+                    new_information = post(
+                        image_path=f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{image.filename}.jpg',
+                        Type=name,
+                        recommendation_repair=json.dumps(information_Recommendation),
+                        possible_cause=json.dumps(information_causes),
+                        longitude=float(longitude),
+                        latitude=float(latitude),
+                        status='In Progress',
+                        Severity=severity,
+                        user_id=user_id_final_new
+                    )
+                    db.session.add(new_information)
+                    db.session.commit()
+
+                    return jsonify({'message': 'New data has been added to the predefined damage.'}), 200
+                except Exception as e:
+                    print("Error while adding new predefined data:", e)
+                    return jsonify({'message': 'Internal Server Error', 'error': str(e)}), 500
+
+            elif name not in all_folders:
+                try:
+                    cloudinary.uploader.upload(
+                        image,
+                        folder=folder_path,
+                        public_id=image.filename,
+                        resource_type="image"
+                    )
+                    image_path = "User_upload"
+                    print("Sample2")
+                    image.seek(0)
+                    cloudinary.uploader.upload(
+                        image,
+                        folder=image_path,
+                        public_id=image.filename,
+                        resource_type='image'
+                    )
+                    print("Sample2")
+
+                    new_information = post(
+                        image_path=f'https://res.cloudinary.com/dp2eydevh/image/upload/User_upload/{image.filename}.jpg',
+                        Severity_Damage=name,
+                        recommendation_repair=json.dumps([New_recommendation]),
+                        possible_cause=json.dumps([causes]),
+                        longitude=float(longitude),
+                        latitude=float(latitude),
+                        user_id=user_id_final_new,
+                        status="In Progress",
+                        Severity_Score=severity,
+                    )
+
+                    information = Recommend_causes(
+                        damage_category=name,
+                        Recommendation=json.dumps([New_recommendation]),
+                        Possible_Cause=json.dumps([causes])
+                    )
+
+                    db.session.add(new_information)
+                    db.session.add(information)
+                    db.session.commit()
+
+                    return jsonify({'message': 'New damage information has been added.'}), 200
+                except Exception as e:
+                    print("Error while adding new damage info:", e)
+                    return jsonify({'message': 'Internal Server Error', 'error': str(e)}), 500
+        else:
+            return jsonify({'message': 'No Data was found / Missing Data'}), 400
+
+    except Exception as e:
+        print("Main error in /api/new_data:", e)
+        return jsonify({'message': 'Internal Server Error', 'error': str(e)}), 500
+
 
 #------------------------------------------
 @app.route('/api/store_the_post',methods = ['POST'])
