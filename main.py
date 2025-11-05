@@ -342,7 +342,7 @@ def testing():
     sample = Contact(
         first_name = "Francis",
         last_name = "Matel",
-        email = "sample@gmail.com",
+        email = "Student@gmail.com",
         password = "sample",
         role = "Student"
     )
@@ -361,6 +361,18 @@ def statusChange():
     db.session.commit()
 
     return jsonify({'Message':'The Status has been Changed!'})
+#------------------------------------------
+@app.route('/api/delete_post', methods = ['DELETE'])
+def delete_post():
+    id_post = request.json.get('id')
+    post_id = post.query.filter_by(id = id_post).first()
+
+    if not post_id:
+        return jsonify({"Message":"No Post has not been found!"})
+    
+    db.session.delete(post_id)
+    db.session.commit()
+    return jsonify({'Message':'The post has been deleted!'})
 #------------------------------------------
 with app.app_context():
     db.create_all()
