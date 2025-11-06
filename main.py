@@ -30,7 +30,7 @@ def get_predictions():
     severity = ['Minor','Moderate','Severe']
     if (request.files['image']):
         file = request.files['image']
-        result,score = prediction(file)
+        result,score,sev_score = prediction(file)
         temp_damage = result.split()
         temp_damage_final = ""
         temp_severity = ""
@@ -46,6 +46,7 @@ def get_predictions():
             'result':temp_damage_final,
             'score': score,
             'severity':temp_severity,
+            'severity_score': sev_score
             }),200  
     else:
         return 'No file upload',400

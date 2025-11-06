@@ -32,28 +32,60 @@ def preprocess_image(image_path, image_size=(64, 64)):
     img_resized = cv2.cvtColor(img_resized,cv2.COLOR_GRAY2RGB)
     return img_resized
 
+# def prediction(image):
+#     #preprocessing
+#     preprocessed_image = preprocess_image(image)
+#     # Extract HOG features + PCA
+#     hog_features = extract_single_hog_feature(preprocessed_image).reshape(1, -1)
+#     hog_features_pca = loaded_pca.transform(hog_features)
+
+#     # Prediction + confidence
+#     predicted_label_index = loaded_svm.predict(hog_features_pca)[0]
+#     probabilities = loaded_svm.predict_proba(hog_features_pca)[0]
+
+#     # only the top confidence
+#     confidence_score = np.max(probabilities) * 100
+
+#     predicted_class_name = label_maps[predicted_label_index]
+
+#     return predicted_class_name, confidence_score
+
+
 def prediction(image):
-    #preprocessing
+    # Step 1: Preprocess image
     preprocessed_image = preprocess_image(image)
-    # Extract HOG features + PCA
     hog_features = extract_single_hog_feature(preprocessed_image).reshape(1, -1)
     hog_features_pca = loaded_pca.transform(hog_features)
 
-    # Prediction + confidence
+    # Step 2: Predict with SVM
     predicted_label_index = loaded_svm.predict(hog_features_pca)[0]
     probabilities = loaded_svm.predict_proba(hog_features_pca)[0]
 
-    # only the top confidence
+    # Step 3: Get confidence
     confidence_score = np.max(probabilities) * 100
-
     predicted_class_name = label_maps[predicted_label_index]
 
-    return predicted_class_name, confidence_score
+    # Step 4: Define severity weight mapping
+    # (Minor = 33, Moderate = 66, Severe = 100)
+    severity_weights = {
+        "Minor": 33,
+        "Moderate": 66,
+        "Severe": 100
+    }
 
-# def severity_score():
-#     severity_mapping = {
-#         'Minor': 1,
-#         'Moderate': 2,
-#         'Severe': 3
-#     }
-#     return severity_mapping
+    # Step 5: Identify all severity-related probabilities
+    # e.g., "Crack Minor", "Crack Moderate", "Crack Severe"
+    severity_score = 0
+    total_prob = 0
+    for cls_name, prob in zip(class_names, probabilities):
+        for severity in severity_weights:
+            if severity in cls_name:
+                severity_score += prob * severity_weights[severity]
+                total_prob += prob
+
+    # Step 6: Normalize score if needed
+    if total_prob > 0:
+        severity_score = severity_score / total_prob
+    severity_score = round(severity_score, 2)
+
+    return predicted_class_name, confidence_score, severity_score
