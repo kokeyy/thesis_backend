@@ -51,6 +51,45 @@ def preprocess_image(image_path, image_size=(64, 64)):
 #     return predicted_class_name, confidence_score
 
 
+# def prediction(image):
+#     # Step 1: Preprocess image
+#     preprocessed_image = preprocess_image(image)
+#     hog_features = extract_single_hog_feature(preprocessed_image).reshape(1, -1)
+#     hog_features_pca = loaded_pca.transform(hog_features)
+
+#     # Step 2: Predict with SVM
+#     predicted_label_index = loaded_svm.predict(hog_features_pca)[0]
+#     probabilities = loaded_svm.predict_proba(hog_features_pca)[0]
+
+#     # Step 3: Get confidence
+#     confidence_score = np.max(probabilities) * 100
+#     predicted_class_name = label_maps[predicted_label_index]
+
+#     # Step 4: Define severity weight mapping
+#     # (Minor = 33, Moderate = 66, Severe = 100)
+#     severity_weights = {
+#         "Minor": 33,
+#         "Moderate": 66,
+#         "Severe": 100
+#     }
+
+#     # Step 5: Identify all severity-related probabilities
+#     # e.g., "Crack Minor", "Crack Moderate", "Crack Severe"
+#     severity_score = 0
+#     total_prob = 0
+#     for cls_name, prob in zip(class_names, probabilities):
+#         for severity in severity_weights:
+#             if severity in cls_name:
+#                 severity_score += prob * severity_weights[severity]
+#                 total_prob += prob
+
+#     # Step 6: Normalize score if needed
+#     if total_prob > 0:
+#         severity_score = severity_score / total_prob
+#     severity_score = round(severity_score, 2)
+
+#     return predicted_class_name, confidence_score, severity_score
+
 def prediction(image):
     # Step 1: Preprocess image
     preprocessed_image = preprocess_image(image)
@@ -65,25 +104,27 @@ def prediction(image):
     confidence_score = np.max(probabilities) * 100
     predicted_class_name = label_maps[predicted_label_index]
 
-    # Step 4: Define severity weight mapping
-    # (Minor = 33, Moderate = 66, Severe = 100)
+    # Step 4: Define severity weights
     severity_weights = {
         "Minor": 33,
         "Moderate": 66,
         "Severe": 100
     }
 
-    # Step 5: Identify all severity-related probabilities
-    # e.g., "Crack Minor", "Crack Moderate", "Crack Severe"
+    # 🧩 Step 5: Identify damage type (e.g., "Crack", "Potholes", etc.)
+    damage_type = " ".join(predicted_class_name.split()[:-1])  # removes 'Minor/Moderate/Severe'
+
+    # 🧩 Step 6: Only include classes with the same damage type
     severity_score = 0
     total_prob = 0
     for cls_name, prob in zip(class_names, probabilities):
-        for severity in severity_weights:
-            if severity in cls_name:
-                severity_score += prob * severity_weights[severity]
-                total_prob += prob
+        if damage_type in cls_name:  # only same damage type classes
+            for severity, weight in severity_weights.items():
+                if severity in cls_name:
+                    severity_score += prob * weight
+                    total_prob += prob
 
-    # Step 6: Normalize score if needed
+    # Step 7: Normalize score
     if total_prob > 0:
         severity_score = severity_score / total_prob
     severity_score = round(severity_score, 2)
