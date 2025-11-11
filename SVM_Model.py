@@ -91,30 +91,24 @@ def preprocess_image(image_path, image_size=(64, 64)):
 #     return predicted_class_name, confidence_score, severity_score
 
 def prediction(image):
-    # Step 1: Preprocess image
     preprocessed_image = preprocess_image(image)
     hog_features = extract_single_hog_feature(preprocessed_image).reshape(1, -1)
     hog_features_pca = loaded_pca.transform(hog_features)
 
-    # Step 2: Predict with SVM
     predicted_label_index = loaded_svm.predict(hog_features_pca)[0]
     probabilities = loaded_svm.predict_proba(hog_features_pca)[0]
 
-    # Step 3: Get confidence
     confidence_score = np.max(probabilities) * 100
     predicted_class_name = label_maps[predicted_label_index]
 
-    # Step 4: Define severity weights
     severity_weights = {
         "Minor": 33,
         "Moderate": 66,
         "Severe": 100
     }
 
-    # 🧩 Step 5: Identify damage type (e.g., "Crack", "Potholes", etc.)
-    damage_type = " ".join(predicted_class_name.split()[:-1])  # removes 'Minor/Moderate/Severe'
+    damage_type = " ".join(predicted_class_name.split()[:-1])
 
-    # 🧩 Step 6: Only include classes with the same damage type
     severity_score = 0
     total_prob = 0
     for cls_name, prob in zip(class_names, probabilities):
