@@ -27,8 +27,10 @@ class post(db.Model):
     Severity = db.Column(db.String(80), unique = False, nullable = False)
     recommendation_repair = db.Column(db.String(80), unique = False, nullable = False)
     possible_cause = db.Column(db.String(80), unique = False, nullable = False)
+    role_action = db.Column(db.String(80),unique = False, nullable = False)
     latitude = db.Column(db.Float,nullable = False)
     longitude = db.Column(db.Float,nullable = False)
+    link_complete = db.Column(db.String(120), unique = False, nullable = False)
 
     def to_json(self):
         return{
@@ -42,18 +44,20 @@ class post(db.Model):
             "possible_cause": self.possible_cause,
             "latitude": self.latitude,
             "longitude":self.longitude,
+            "role_action":self.role_action,
+            "link_complete":self.link_complete
     }
 
-class Recommend_causes(db.Model):
-    id = db.Column(db.Integer, primary_key = True)
-    damage_category = db.Column(db.String(80),unique = False, nullable = False)
-    Recommendation = db.Column(db.String(250),unique = False, nullable = False)
-    Possible_Cause = db.Column(db.String(250),unique = False, nullable = False)
+# class Recommend_causes(db.Model):
+#     id = db.Column(db.Integer, primary_key = True)
+#     damage_category = db.Column(db.String(80),unique = False, nullable = False)
+#     Recommendation = db.Column(db.String(250),unique = False, nullable = False)
+#     Possible_Cause = db.Column(db.String(250),unique = False, nullable = False)
 
-    def to_json(self):
-        return {
-            "id":self.id,
-            "damage_category":self.damage_category,
-            "Recommendation":self.Recommendation,
-            "Possible_Cause":self.Possible_Cause
-        }
+#     def to_json(self):
+#         return {
+#             "id":self.id,
+#             "damage_category":self.damage_category,
+#             "Recommendation":self.Recommendation,
+#             "Possible_Cause":self.Possible_Cause
+#         }

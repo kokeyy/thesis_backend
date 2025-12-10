@@ -2,5 +2,21 @@
   {
     "type": "sqlite",
     "path": "d:\\Ellison\\PROJECTS\\THESIS_PROJECTS\\PROJECT_CODE\\Back-end-development\\instance\\animofinal_dbv3.db"
+  },
+  {
+    "type": "sqlite",
+    "path": "d:\\Ellison\\PROJECTS\\THESIS_PROJECTS\\PROJECT_CODE\\Back-end-development\\instance\\animofinal_dbv4.db"
+  },
+  {
+    "type": "sqlite",
+    "path": "d:\\Ellison\\PROJECTS\\THESIS_PROJECTS\\PROJECT_CODE\\Back-end-development\\instance\\animofinal_dbv5.db"
+  },
+  {
+    "type": "sqlite",
+    "path": "d:\\Ellison\\PROJECTS\\THESIS_PROJECTS\\PROJECT_CODE\\Back-end-development\\instance\\animofinal_dbv6.db"
+  },
+  {
+    "type": "sqlite",
+    "path": "d:\\Ellison\\PROJECTS\\THESIS_PROJECTS\\PROJECT_CODE\\Back-end-development\\instance\\animofinal_dbv7.db"
   }
 ]
