@@ -4,7 +4,7 @@ from tensorflow.keras.preprocessing import image
 from PIL import Image
 import numpy as np
 
-model_damage = load_model('damage_model.h5')
+model_damage = load_model('damage_finalv1.keras')
 model_severity = load_model('severity.keras')
 
 def prediction(img):
