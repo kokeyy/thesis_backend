@@ -1,23 +1,18 @@
-# Use a Python slim image
-FROM python:3.13-slim
+FROM python:3.11-slim
 
-# Install system dependencies for OpenCV and git
 RUN apt-get update && \
-    apt-get install -y git libgl1 libglib2.0-0 build-essential && \
+    apt-get install -y git libgl1 libglib2.0-0 build-essential libsm6 libxext6 libxrender-dev && \
     rm -rf /var/lib/apt/lists/*
 
-# Set working directory
 WORKDIR /app
 
-# Copy project files
-COPY . /app
+COPY requirements.txt .
 
-# Upgrade pip and install dependencies (use only wheels to avoid Rust compilation)
 RUN pip install --upgrade pip setuptools wheel
-RUN pip install --only-binary=:all: -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Expose port for Render (Streamlit default 8501 or your app port)
+COPY . .
+
 EXPOSE 5000
 
-# Run the app
 CMD ["python", "main.py"]
